@@ -767,3 +767,71 @@ INSERT INTO `product_specifications` (`product_id`, `spec_key`, `spec_value`) VA
 INSERT INTO `product_specifications` (`product_id`, `spec_key`, `spec_value`) VALUES (69, 'Boost Clock', '5.0 GHz');
 INSERT INTO `product_specifications` (`product_id`, `spec_key`, `spec_value`) VALUES (69, 'Cache', '96MB');
 INSERT INTO `inventories` (`id`, `active`, `available_quantity`, `created_at`, `currency`, `price`, `reserved_quantity`, `sold_quantity`, `updated_at`, `product_id`, `max_quantity_per_purchase`) VALUES (69, 1, '21.00', '2025-12-16 17:45:27', 'USD', '425.00', '0.00', '1.00', '2025-12-16 17:45:27', 69, '5.00');
+
+-- November 2026 Innovation Hub catalog additions
+INSERT INTO `category` (`id`, `created_at`, `description`, `name`, `updated_at`, `parent_id`) VALUES (7, '2026-12-03 22:19:07', 'Food-waste and cooking products for the home', 'Home & Kitchen', '2026-12-03 22:19:07', NULL);
+INSERT INTO `category` (`id`, `created_at`, `description`, `name`, `updated_at`, `parent_id`) VALUES (8, '2026-12-03 22:19:07', 'Humanoid, quadruped, and autonomous yard robots', 'Robotics', '2026-12-03 22:19:07', NULL);
+INSERT INTO `category` (`id`, `created_at`, `description`, `name`, `updated_at`, `parent_id`) VALUES (9, '2026-12-03 22:19:07', 'Automated indoor growing and bird-recognition products', 'Smart Garden', '2026-12-03 22:19:07', NULL);
+INSERT INTO `category` (`id`, `created_at`, `description`, `name`, `updated_at`, `parent_id`) VALUES (10, '2026-12-03 22:19:07', 'Mobile monitoring and automated home-cleaning robots', 'Smart Home Robots', '2026-12-03 22:19:07', NULL);
+INSERT INTO `category` (`id`, `created_at`, `description`, `name`, `updated_at`, `parent_id`) VALUES (11, '2026-12-03 22:19:07', 'Wearable translation and recording assistants', 'AI Wearables', '2026-12-03 22:19:07', NULL);
+
+INSERT INTO `products` (`id`, `brand`, `category_id`, `created_at`, `description`, `is_active`, `is_featured`, `model`, `name`, `sku`, `updated_at`, `average_rating`) VALUES (70, 'Mill', 7, '2026-12-03 22:19:07', 'Dries and grinds food scraps into grounds; not finished compost.', 1, 0, 'Essential', 'Mill Essential', 'MATRIX-MILL-ESSENTIAL-001', '2026-12-03 22:19:07', NULL);
+INSERT INTO `product_specifications` (`product_id`, `spec_key`, `spec_value`) VALUES (70, 'Target customers', 'Households, sustainability enthusiasts');
+INSERT INTO `product_specifications` (`product_id`, `spec_key`, `spec_value`) VALUES (70, 'Price note', 'Observed listing or indicative starting price; recheck before publication');
+INSERT INTO `inventories` (`id`, `active`, `available_quantity`, `created_at`, `currency`, `price`, `reserved_quantity`, `sold_quantity`, `updated_at`, `product_id`, `max_quantity_per_purchase`) VALUES (70, 1, '0.00', '2026-12-03 22:19:07', 'USD', '999.00', '0.00', '0.00', '2026-12-03 22:19:07', 70, '5.00');
+
+INSERT INTO `products` (`id`, `brand`, `category_id`, `created_at`, `description`, `is_active`, `is_featured`, `model`, `name`, `sku`, `updated_at`, `average_rating`) VALUES (71, 'Unitree', 8, '2026-12-03 22:19:07', 'Lightweight programmable humanoid for mobility and robotics experiments.', 1, 0, 'R1', 'Unitree R1', 'MATRIX-UNITREE-R1-002', '2026-12-03 22:19:07', NULL);
+INSERT INTO `product_specifications` (`product_id`, `spec_key`, `spec_value`) VALUES (71, 'Target customers', 'Universities, robotics developers');
+INSERT INTO `product_specifications` (`product_id`, `spec_key`, `spec_value`) VALUES (71, 'Shipping status', 'Confirm shipping status');
+INSERT INTO `product_specifications` (`product_id`, `spec_key`, `spec_value`) VALUES (71, 'Price note', 'Observed listing or indicative starting price; recheck before publication');
+INSERT INTO `inventories` (`id`, `active`, `available_quantity`, `created_at`, `currency`, `price`, `reserved_quantity`, `sold_quantity`, `updated_at`, `product_id`, `max_quantity_per_purchase`) VALUES (71, 1, '0.00', '2026-12-03 22:19:07', 'USD', '4900.00', '0.00', '0.00', '2026-12-03 22:19:07', 71, '1.00');
+
+INSERT INTO `products` (`id`, `brand`, `category_id`, `created_at`, `description`, `is_active`, `is_featured`, `model`, `name`, `sku`, `updated_at`, `average_rating`) VALUES (72, 'Unitree', 8, '2026-12-03 22:19:07', 'Four-legged robotic platform with LiDAR and advanced motion control.', 1, 0, 'Go2', 'Unitree Go2', 'MATRIX-UNITREE-GO2-003', '2026-12-03 22:19:07', NULL);
+INSERT INTO `product_specifications` (`product_id`, `spec_key`, `spec_value`) VALUES (72, 'Target customers', 'Researchers, developers, technology enthusiasts');
+INSERT INTO `product_specifications` (`product_id`, `spec_key`, `spec_value`) VALUES (72, 'Price note', 'Observed listing or indicative starting price; recheck before publication');
+INSERT INTO `inventories` (`id`, `active`, `available_quantity`, `created_at`, `currency`, `price`, `reserved_quantity`, `sold_quantity`, `updated_at`, `product_id`, `max_quantity_per_purchase`) VALUES (72, 1, '0.00', '2026-12-03 22:19:07', 'USD', '1600.00', '0.00', '0.00', '2026-12-03 22:19:07', 72, '1.00');
+
+INSERT INTO `products` (`id`, `brand`, `category_id`, `created_at`, `description`, `is_active`, `is_featured`, `model`, `name`, `sku`, `updated_at`, `average_rating`) VALUES (73, 'Yarbo', 8, '2026-12-03 22:19:07', 'Modular platform for mowing, snow removal and leaf clearing.', 1, 0, 'Y40 All-Season Pro', 'Yarbo Y40 All-Season Pro', 'MATRIX-YARBO-Y40-004', '2026-12-03 22:19:07', NULL);
+INSERT INTO `product_specifications` (`product_id`, `spec_key`, `spec_value`) VALUES (73, 'Target customers', 'Homeowners, property managers');
+INSERT INTO `product_specifications` (`product_id`, `spec_key`, `spec_value`) VALUES (73, 'Price note', 'Observed listing or indicative starting price; recheck before publication');
+INSERT INTO `inventories` (`id`, `active`, `available_quantity`, `created_at`, `currency`, `price`, `reserved_quantity`, `sold_quantity`, `updated_at`, `product_id`, `max_quantity_per_purchase`) VALUES (73, 1, '0.00', '2026-12-03 22:19:07', 'USD', '7399.00', '0.00', '0.00', '2026-12-03 22:19:07', 73, '1.00');
+
+INSERT INTO `products` (`id`, `brand`, `category_id`, `created_at`, `description`, `is_active`, `is_featured`, `model`, `name`, `sku`, `updated_at`, `average_rating`) VALUES (74, 'Plantaform', 9, '2026-12-03 22:19:07', 'Grows herbs and greens with nutrient fog and automated lighting.', 1, 0, 'V2', 'Plantaform V2', 'MATRIX-PLANTAFORM-V2-005', '2026-12-03 22:19:07', NULL);
+INSERT INTO `product_specifications` (`product_id`, `spec_key`, `spec_value`) VALUES (74, 'Target customers', 'Apartment residents, gardening enthusiasts');
+INSERT INTO `product_specifications` (`product_id`, `spec_key`, `spec_value`) VALUES (74, 'Price note', 'Observed listing or indicative starting price; recheck before publication');
+INSERT INTO `inventories` (`id`, `active`, `available_quantity`, `created_at`, `currency`, `price`, `reserved_quantity`, `sold_quantity`, `updated_at`, `product_id`, `max_quantity_per_purchase`) VALUES (74, 1, '0.00', '2026-12-03 22:19:07', 'USD', '749.99', '0.00', '0.00', '2026-12-03 22:19:07', 74, '5.00');
+
+INSERT INTO `products` (`id`, `brand`, `category_id`, `created_at`, `description`, `is_active`, `is_featured`, `model`, `name`, `sku`, `updated_at`, `average_rating`) VALUES (75, 'Enabot', 10, '2026-12-03 22:19:07', 'Mobile home monitoring and remote communication via a camera-equipped robot.', 1, 0, 'EBO X', 'Enabot EBO X', 'MATRIX-ENABOT-EBO-X-006', '2026-12-03 22:19:07', NULL);
+INSERT INTO `product_specifications` (`product_id`, `spec_key`, `spec_value`) VALUES (75, 'Target customers', 'Families, pet owners, remote caregivers');
+INSERT INTO `product_specifications` (`product_id`, `spec_key`, `spec_value`) VALUES (75, 'Price note', 'Observed listing or indicative starting price; recheck before publication');
+INSERT INTO `inventories` (`id`, `active`, `available_quantity`, `created_at`, `currency`, `price`, `reserved_quantity`, `sold_quantity`, `updated_at`, `product_id`, `max_quantity_per_purchase`) VALUES (75, 1, '0.00', '2026-12-03 22:19:07', 'USD', '789.00', '0.00', '0.00', '2026-12-03 22:19:07', 75, '5.00');
+
+INSERT INTO `products` (`id`, `brand`, `category_id`, `created_at`, `description`, `is_active`, `is_featured`, `model`, `name`, `sku`, `updated_at`, `average_rating`) VALUES (76, 'Timekettle', 11, '2026-12-03 22:19:07', 'Near-real-time speech translation for multilingual conversations.', 1, 0, 'W4 Pro', 'Timekettle W4 Pro', 'MATRIX-TIMEKETTLE-W4-PRO-007', '2026-12-03 22:19:07', NULL);
+INSERT INTO `product_specifications` (`product_id`, `spec_key`, `spec_value`) VALUES (76, 'Target customers', 'Travelers, international business teams');
+INSERT INTO `product_specifications` (`product_id`, `spec_key`, `spec_value`) VALUES (76, 'Price note', 'Observed listing or indicative starting price; recheck before publication');
+INSERT INTO `inventories` (`id`, `active`, `available_quantity`, `created_at`, `currency`, `price`, `reserved_quantity`, `sold_quantity`, `updated_at`, `product_id`, `max_quantity_per_purchase`) VALUES (76, 1, '0.00', '2026-12-03 22:19:07', 'USD', '359.20', '0.00', '0.00', '2026-12-03 22:19:07', 76, '5.00');
+
+INSERT INTO `products` (`id`, `brand`, `category_id`, `created_at`, `description`, `is_active`, `is_featured`, `model`, `name`, `sku`, `updated_at`, `average_rating`) VALUES (77, 'PLAUD', 11, '2026-12-03 22:19:07', 'Transcribes authorized recordings and produces summaries and action items.', 1, 0, 'NotePin S', 'PLAUD NotePin S', 'MATRIX-PLAUD-NOTEPIN-S-008', '2026-12-03 22:19:07', NULL);
+INSERT INTO `product_specifications` (`product_id`, `spec_key`, `spec_value`) VALUES (77, 'Target customers', 'Managers, recruiters, consultants');
+INSERT INTO `product_specifications` (`product_id`, `spec_key`, `spec_value`) VALUES (77, 'Price note', 'Observed listing or indicative starting price; recheck before publication');
+INSERT INTO `inventories` (`id`, `active`, `available_quantity`, `created_at`, `currency`, `price`, `reserved_quantity`, `sold_quantity`, `updated_at`, `product_id`, `max_quantity_per_purchase`) VALUES (77, 1, '0.00', '2026-12-03 22:19:07', 'USD', '142.99', '0.00', '0.00', '2026-12-03 22:19:07', 77, '5.00');
+
+INSERT INTO `products` (`id`, `brand`, `category_id`, `created_at`, `description`, `is_active`, `is_featured`, `model`, `name`, `sku`, `updated_at`, `average_rating`) VALUES (78, 'Bird Buddy', 9, '2026-12-03 22:19:07', 'Camera captures visiting birds and AI identifies species.', 1, 0, 'Home', 'Bird Buddy Home', 'MATRIX-BIRD-BUDDY-HOME-009', '2026-12-03 22:19:07', NULL);
+INSERT INTO `product_specifications` (`product_id`, `spec_key`, `spec_value`) VALUES (78, 'Target customers', 'Nature lovers, families, schools');
+INSERT INTO `product_specifications` (`product_id`, `spec_key`, `spec_value`) VALUES (78, 'Price note', 'Observed listing or indicative starting price; recheck before publication');
+INSERT INTO `inventories` (`id`, `active`, `available_quantity`, `created_at`, `currency`, `price`, `reserved_quantity`, `sold_quantity`, `updated_at`, `product_id`, `max_quantity_per_purchase`) VALUES (78, 1, '0.00', '2026-12-03 22:19:07', 'USD', '199.00', '0.00', '0.00', '2026-12-03 22:19:07', 78, '5.00');
+
+INSERT INTO `products` (`id`, `brand`, `category_id`, `created_at`, `description`, `is_active`, `is_featured`, `model`, `name`, `sku`, `updated_at`, `average_rating`) VALUES (79, 'ECOVACS', 10, '2026-12-03 22:19:07', 'Uses suction and automated cleaning paths to clean glass surfaces.', 1, 0, 'WINBOT W2 PRO OMNI', 'ECOVACS WINBOT W2 PRO OMNI', 'MATRIX-ECOVACS-WINBOT-W2-010', '2026-12-03 22:19:07', NULL);
+INSERT INTO `product_specifications` (`product_id`, `spec_key`, `spec_value`) VALUES (79, 'Target customers', 'Homeowners, apartment residents');
+INSERT INTO `product_specifications` (`product_id`, `spec_key`, `spec_value`) VALUES (79, 'Price note', 'Observed listing or indicative starting price; recheck before publication');
+INSERT INTO `inventories` (`id`, `active`, `available_quantity`, `created_at`, `currency`, `price`, `reserved_quantity`, `sold_quantity`, `updated_at`, `product_id`, `max_quantity_per_purchase`) VALUES (79, 1, '0.00', '2026-12-03 22:19:07', 'USD', '337.00', '0.00', '0.00', '2026-12-03 22:19:07', 79, '5.00');
+
+INSERT INTO `products` (`id`, `brand`, `category_id`, `created_at`, `description`, `is_active`, `is_featured`, `model`, `name`, `sku`, `updated_at`, `average_rating`) VALUES (80, 'Brisk It', 7, '2026-12-03 22:19:07', 'Connected pellet grill with intelligent cooking guidance and temperature control.', 1, 0, 'Zelos-450', 'Brisk It Zelos-450', 'MATRIX-BRISKIT-ZELOS-450-011', '2026-12-03 22:19:07', NULL);
+INSERT INTO `product_specifications` (`product_id`, `spec_key`, `spec_value`) VALUES (80, 'Target customers', 'Home cooks, barbecue enthusiasts');
+INSERT INTO `product_specifications` (`product_id`, `spec_key`, `spec_value`) VALUES (80, 'Price note', 'Observed listing or indicative starting price; recheck before publication');
+INSERT INTO `inventories` (`id`, `active`, `available_quantity`, `created_at`, `currency`, `price`, `reserved_quantity`, `sold_quantity`, `updated_at`, `product_id`, `max_quantity_per_purchase`) VALUES (80, 1, '0.00', '2026-12-03 22:19:07', 'USD', '349.99', '0.00', '0.00', '2026-12-03 22:19:07', 80, '5.00');
+
+INSERT INTO `products` (`id`, `brand`, `category_id`, `created_at`, `description`, `is_active`, `is_featured`, `model`, `name`, `sku`, `updated_at`, `average_rating`) VALUES (81, 'Roborock', 10, '2026-12-03 22:19:07', 'Uses a mechanical arm to move certain small objects while cleaning.', 1, 0, 'Saros Z70', 'Roborock Saros Z70', 'MATRIX-ROBOROCK-SAROS-Z70-012', '2026-12-03 22:19:07', NULL);
+INSERT INTO `product_specifications` (`product_id`, `spec_key`, `spec_value`) VALUES (81, 'Target customers', 'Busy households, early adopters');
+INSERT INTO `product_specifications` (`product_id`, `spec_key`, `spec_value`) VALUES (81, 'Price note', 'Observed listing or indicative starting price; recheck before publication');
+INSERT INTO `inventories` (`id`, `active`, `available_quantity`, `created_at`, `currency`, `price`, `reserved_quantity`, `sold_quantity`, `updated_at`, `product_id`, `max_quantity_per_purchase`) VALUES (81, 1, '0.00', '2026-12-03 22:19:07', 'USD', '1299.99', '0.00', '0.00', '2026-12-03 22:19:07', 81, '5.00');
