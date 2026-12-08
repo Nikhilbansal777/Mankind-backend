@@ -51,6 +51,16 @@ Choose one of the following setup options based on your needs:
    mysql -u matrix_user -p'matrix_pass' mankind_matrix_db < docs/database/sample_product_insert.sql
    ```
 
+   Production-style catalog (69 starter products + Innovation Hub):
+   ```bash
+   mysql -u matrix_user -p'matrix_pass' mankind_matrix_db < docs/database/products_prod.sql
+   ```
+
+   Innovation Hub only (12 products from Matrix_AI_Innovation_Catalog_3217.pdf, idempotent upsert with images):
+   ```bash
+   mysql -u matrix_user -p'matrix_pass' mankind_matrix_db < docs/database/innovation_hub_catalog.sql
+   ```
+
 ### 4. Next Steps
 After completing the setup, proceed to the [Running Tests](#running-tests) section to verify your database connection.
 
