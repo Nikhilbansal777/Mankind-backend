@@ -176,6 +176,8 @@ class PaymentServiceTest {
 
     @Test
     void verifyPayment_withStripe_shouldReturnResponseWithOrderId() {
+        payment.setMetadata("{\"order_id\":\"order-1001\",\"user_id\":\"user-101\"}");
+
         PaymentVerificationRequest request =
                 PaymentVerificationRequest.builder()
                         .orderId("order-1001")
@@ -297,6 +299,39 @@ class PaymentServiceTest {
 
         verify(paymentRepository)
                 .findByStripePaymentIntentId("provider_payment_123");
+
+        verifyNoInteractions(stripePaymentService);
+    }
+
+
+    @Test
+    void verifyPayment_whenOrderIdDoesNotMatchPaymentMetadata_shouldReject() {
+        payment.setMetadata("{\"order_id\":\"order-1001\",\"user_id\":\"user-101\"}");
+
+        PaymentVerificationRequest request = PaymentVerificationRequest.builder()
+                .orderId("order-9999")
+                .paymentIntentId("pi_test_123")
+                .build();
+
+        when(paymentRepository.findByStripePaymentIntentId("pi_test_123"))
+                .thenReturn(Optional.of(payment));
+
+        PaymentVerificationResponse stripeResponse = PaymentVerificationResponse.builder()
+                .id(1L)
+                .stripePaymentIntentId("pi_test_123")
+                .userId("user-101")
+                .amount(new BigDecimal("150.00"))
+                .currency("USD")
+                .provider(PaymentProvider.STRIPE)
+                .status(PaymentStatus.SUCCEEDED)
+                .paymentSucceeded(true)
+                .build();
+
+        lenient().when(stripePaymentService.verifyPaymentWithStripe("pi_test_123"))
+                .thenReturn(stripeResponse);
+
+        assertThrows(IllegalArgumentException.class,
+                () -> paymentService.verifyPayment(request));
 
         verifyNoInteractions(stripePaymentService);
     }

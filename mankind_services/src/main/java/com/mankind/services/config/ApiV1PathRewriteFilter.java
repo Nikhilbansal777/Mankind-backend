@@ -119,6 +119,12 @@ public class ApiV1PathRewriteFilter extends OncePerRequestFilter {
             return "/orders/" + path.substring("/api/v1/orders/".length());
         }
 
+        // Corporate pricing controller retains its versioned API mapping.
+        if ("/api/v1/corporates".equals(path)
+                || path.startsWith("/api/v1/corporates/")) {
+            return path;
+        }
+
         if (path.startsWith("/api/v1/")) {
             return path.substring("/api/v1".length());
         }

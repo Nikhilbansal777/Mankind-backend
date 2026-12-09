@@ -1,4 +1,5 @@
 package com.mankind.mankindmatrixuserservice.service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.mankind.api.user.dto.AuthRequest;
 import com.mankind.api.user.dto.AuthResponse;
@@ -13,7 +14,7 @@ import com.mankind.mankindmatrixuserservice.mapper.UserUpdateMapper;
 import com.mankind.api.user.enums.Role;
 import com.mankind.mankindmatrixuserservice.model.User;
 import com.mankind.mankindmatrixuserservice.repository.UserRepository;
-import jakarta.transaction.Transactional;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
@@ -39,9 +40,10 @@ public class UserService {
     private final KeycloakAdminClientService kcAdmin;
     private final KeycloakTokenService tokenService;
     private final PasswordValidationService passwordValidationService;
+    private final UserContextService userContextService;
 
     @Autowired
-    public UserService(UserRepository userRepository, UserMapper userMapper, UserRegistrationMapper userRegistrationMapper, UserUpdateMapper userUpdateMapper, KeycloakAdminClientService kcAdmin, KeycloakTokenService tokenService, PasswordValidationService passwordValidationService) {
+    public UserService(UserRepository userRepository, UserMapper userMapper, UserRegistrationMapper userRegistrationMapper, UserUpdateMapper userUpdateMapper, KeycloakAdminClientService kcAdmin, KeycloakTokenService tokenService, PasswordValidationService passwordValidationService, UserContextService userContextService) {
         this.userRepository = userRepository;
         this.userMapper = userMapper;
         this.userRegistrationMapper = userRegistrationMapper;
@@ -49,6 +51,7 @@ public class UserService {
         this.kcAdmin = kcAdmin;
         this.tokenService = tokenService;
         this.passwordValidationService = passwordValidationService;
+        this.userContextService = userContextService;
     }
 
     @Transactional
@@ -119,7 +122,7 @@ public class UserService {
         kcAdmin.resetPassword(user.getKeycloakId(), request.getNewPassword(), temporary);
     }
 
-    @org.springframework.transaction.annotation.Transactional(readOnly = true)
+    @Transactional(readOnly = true)
     public UserDTO getUserById(Long id) {
         return userRepository.findById(id)
                 .map(userMapper::toDto)
@@ -181,8 +184,15 @@ public class UserService {
             updateKeycloak = true;
         }
 
-        // Update role if provided
-        if (updateUserDTO.getRole() != null) {
+        // Only administrators may change user roles.
+        if (updateUserDTO.getRole() != null
+                && updateUserDTO.getRole() != existingUser.getRole()) {
+            if (!userContextService.isAdmin()) {
+                throw new ResponseStatusException(
+                        HttpStatus.FORBIDDEN,
+                        "Only administrators can change user roles"
+                );
+            }
             existingUser.setRole(updateUserDTO.getRole());
             updateKeycloak = true;
         }
