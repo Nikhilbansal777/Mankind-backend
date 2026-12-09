@@ -13,6 +13,8 @@ public class UserDTO {
     private Long id;
     private String username;
     private Role role;
+    private Long corporateAccountId;
+    private boolean corporateEligible;
     private String firstName;
     private String lastName;
     private String email;

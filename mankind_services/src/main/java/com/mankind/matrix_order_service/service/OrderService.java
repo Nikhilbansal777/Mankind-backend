@@ -99,8 +99,20 @@ public class OrderService {
     }
 
     private OrderResponseDTO handleExistingOrder(Order existingOrder, CartResponseDTO cart, CreateOrderRequest request) {
-        // Always update the order with new request data, regardless of cart changes
-        log.info("Updating existing order {} with new request data", existingOrder.getId());
+
+        // Prevent changes to orders that are no longer awaiting payment.
+        if (existingOrder.getStatus() != Order.OrderStatus.PENDING
+                || existingOrder.getPaymentStatus() != Order.PaymentStatus.PENDING) {
+            throw new CartValidationException(
+                    "Order cannot be modified. Order status: "
+                            + existingOrder.getStatus()
+                            + ", payment status: "
+                            + existingOrder.getPaymentStatus()
+            );
+        }
+
+        log.info("Updating existing pending order {} with new request data", existingOrder.getId());
+
         return updateExistingOrder(existingOrder, cart, request);
     }
 
@@ -315,6 +327,38 @@ public class OrderService {
                 throw new PaymentServiceException("Payment verification failed. Payment status: " + verificationResponse.getStatus());
             }
             
+            // Reject payments that do not cover the exact order total.
+            if (verificationResponse.getAmount() == null
+                    || order.getTotal() == null
+                    || verificationResponse.getAmount().compareTo(order.getTotal()) != 0) {
+                throw new PaymentServiceException(
+                        "Payment amount does not match order total for order " + orderId);
+            }
+
+            // Reject payments made in an unexpected currency.
+            if (verificationResponse.getCurrency() == null
+                    || !"USD".equalsIgnoreCase(verificationResponse.getCurrency())) {
+                throw new PaymentServiceException(
+                        "Payment currency does not match expected USD for order " + orderId);
+            }
+
+            // Ensure the verified payment belongs to the order owner.
+            if (verificationResponse.getUserId() == null
+                    || !verificationResponse.getUserId().equals(order.getUserId())) {
+                throw new PaymentServiceException(
+                        "Payment does not belong to the order owner for order " + orderId);
+            }
+
+            // Ensure the verified Stripe Payment Intent matches the requested intent.
+            if (request.getPaymentIntentId() == null
+                    || request.getPaymentIntentId().isBlank()
+                    || verificationResponse.getStripePaymentIntentId() == null
+                    || !request.getPaymentIntentId().equals(
+                            verificationResponse.getStripePaymentIntentId())) {
+                throw new PaymentServiceException(
+                        "Verified payment intent does not match requested payment intent for order " + orderId);
+            }
+
             log.info("Payment verification successful for order {}: Amount {}, Status {}", 
                     orderId, verificationResponse.getAmount(), verificationResponse.getStatus());
             
@@ -483,7 +527,12 @@ public class OrderService {
             }
         }
 
-        BigDecimal taxableAmount = subtotal.subtract(discounts).setScale(2, RoundingMode.HALF_UP);
+        // Prevent discounts from exceeding the order subtotal.
+        discounts = discounts.max(BigDecimal.ZERO).min(subtotal);
+
+        BigDecimal taxableAmount = subtotal.subtract(discounts)
+                .setScale(2, RoundingMode.HALF_UP);
+
         BigDecimal tax = calculateTax(taxableAmount);
         BigDecimal total = calculateTotal(taxableAmount, tax, shippingValue);
 

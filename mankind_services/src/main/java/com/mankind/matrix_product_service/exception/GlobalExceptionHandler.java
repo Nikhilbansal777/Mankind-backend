@@ -1,5 +1,6 @@
 package com.mankind.matrix_product_service.exception;
 
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -75,6 +76,21 @@ public class GlobalExceptionHandler {
         return new ResponseEntity<>(
             ErrorResponse.of(ex.getStatusCode().value(), ex.getReason()),
             ex.getStatusCode()
+        );
+    }
+
+    @ExceptionHandler(AccessDeniedException.class)
+    public ResponseEntity<ErrorResponse> handleAccessDeniedException(
+            AccessDeniedException ex) {
+
+        log.warn("Access denied: {}", ex.getMessage());
+
+        return new ResponseEntity<>(
+            ErrorResponse.of(
+                HttpStatus.FORBIDDEN.value(),
+                "Access Denied"
+            ),
+            HttpStatus.FORBIDDEN
         );
     }
 

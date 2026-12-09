@@ -58,6 +58,9 @@ class UserServiceTest {
     @Mock
     private PasswordValidationService passwordValidationService;
 
+    @Mock
+    private UserContextService userContextService;
+
     private UserService userService;
 
     @BeforeEach
@@ -69,7 +72,8 @@ class UserServiceTest {
                 userUpdateMapper,
                 kcAdmin,
                 tokenService,
-                passwordValidationService
+                passwordValidationService,
+                userContextService
         );
     }
 
@@ -503,4 +507,49 @@ class UserServiceTest {
         user.setProfilePictureUrl("https://example.com/old-profile.jpg");
         return user;
     }
+
+    @Test
+    void updateUser_ShouldRejectRoleChange_WhenNotAdmin() {
+        User user = createUser();
+        user.setRole(Role.USER);
+
+        UpdateUserDTO request = mock(UpdateUserDTO.class);
+        when(request.getRole()).thenReturn(Role.ADMIN);
+        when(userRepository.findById(1L)).thenReturn(Optional.of(user));
+        when(userContextService.isAdmin()).thenReturn(false);
+
+        ResponseStatusException exception = assertThrows(
+                ResponseStatusException.class,
+                () -> userService.updateUser(1L, request)
+        );
+
+        assertEquals(HttpStatus.FORBIDDEN, exception.getStatusCode());
+        assertEquals(Role.USER, user.getRole());
+        verify(userRepository, never()).save(any(User.class));
+        verifyNoInteractions(kcAdmin);
+    }
+
+    @Test
+    void updateUser_ShouldAllowRoleChange_WhenAdmin() {
+        User user = createUser();
+        user.setRole(Role.USER);
+
+        UpdateUserDTO request = mock(UpdateUserDTO.class);
+        when(request.getRole()).thenReturn(Role.CORPORATE);
+        when(userRepository.findById(1L)).thenReturn(Optional.of(user));
+        when(userContextService.isAdmin()).thenReturn(true);
+        when(userRepository.save(user)).thenReturn(user);
+
+        userService.updateUser(1L, request);
+
+        assertEquals(Role.CORPORATE, user.getRole());
+        verify(userRepository).save(user);
+        verify(kcAdmin).updateUserProfile(
+                eq(user.getKeycloakId()),
+                any(),
+                any(),
+                any()
+        );
+    }
+
 }
