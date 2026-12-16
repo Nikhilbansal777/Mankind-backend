@@ -90,6 +90,213 @@ class OrderServiceTest {
                 .build();
     }
 
+
+
+
+
+
+    @Test
+    void payOrder_WhenPaymentDetailsAreValid_ConfirmsOrder() {
+        com.mankind.matrix_order_service.dto.PayOrderRequest request =
+                com.mankind.matrix_order_service.dto.PayOrderRequest.builder()
+                        .paymentIntentId("pi_valid_123")
+                        .build();
+
+        com.mankind.api.payment.dto.PaymentVerificationResponse verification =
+                com.mankind.api.payment.dto.PaymentVerificationResponse.builder()
+                        .stripePaymentIntentId("pi_valid_123")
+                        .orderId("1")
+                        .userId("101")
+                        .amount(new BigDecimal("115.00"))
+                        .currency("USD")
+                        .paymentSucceeded(true)
+                        .build();
+
+        when(orderRepository.findById(1L))
+                .thenReturn(Optional.of(pendingOrder));
+
+        when(currentUserService.getCurrentUserId())
+                .thenReturn(101L);
+
+        when(paymentClient.verifyPayment(any()))
+                .thenReturn(verification);
+
+        when(orderRepository.save(any(Order.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+
+        when(orderItemRepository.findByOrderId(1L))
+                .thenReturn(Collections.emptyList());
+
+        OrderResponseDTO result = orderService.payOrder(1L, request);
+
+        assertNotNull(result);
+        assertEquals(Order.OrderStatus.CONFIRMED, pendingOrder.getStatus());
+        assertEquals(Order.PaymentStatus.PAID, pendingOrder.getPaymentStatus());
+        assertEquals("pi_valid_123", pendingOrder.getPaymentId());
+
+        verify(orderRepository).save(pendingOrder);
+    }
+
+    @Test
+    void payOrder_WhenVerifiedPaymentIntentDoesNotMatchRequest_RejectsPayment() {
+        com.mankind.matrix_order_service.dto.PayOrderRequest request =
+                com.mankind.matrix_order_service.dto.PayOrderRequest.builder()
+                        .paymentIntentId("pi_requested_123")
+                        .build();
+
+        com.mankind.api.payment.dto.PaymentVerificationResponse verification =
+                com.mankind.api.payment.dto.PaymentVerificationResponse.builder()
+                        .stripePaymentIntentId("pi_different_999")
+                        .orderId("1")
+                        .userId("101")
+                        .amount(new BigDecimal("115.00"))
+                        .currency("USD")
+                        .paymentSucceeded(true)
+                        .build();
+
+        when(orderRepository.findById(1L))
+                .thenReturn(Optional.of(pendingOrder));
+
+        when(currentUserService.getCurrentUserId())
+                .thenReturn(101L);
+
+        when(paymentClient.verifyPayment(any()))
+                .thenReturn(verification);
+
+        lenient().when(orderRepository.save(any(Order.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+
+        assertThrows(
+                com.mankind.matrix_order_service.exception.PaymentServiceException.class,
+                () -> orderService.payOrder(1L, request)
+        );
+
+        assertEquals(Order.OrderStatus.PENDING, pendingOrder.getStatus());
+        assertEquals(Order.PaymentStatus.PENDING, pendingOrder.getPaymentStatus());
+
+        verify(orderRepository, never()).save(any(Order.class));
+    }
+
+    @Test
+    void payOrder_WhenPaymentBelongsToAnotherUser_RejectsPayment() {
+        com.mankind.matrix_order_service.dto.PayOrderRequest request =
+                com.mankind.matrix_order_service.dto.PayOrderRequest.builder()
+                        .paymentIntentId("pi_test_other_user")
+                        .build();
+
+        com.mankind.api.payment.dto.PaymentVerificationResponse verification =
+                com.mankind.api.payment.dto.PaymentVerificationResponse.builder()
+                        .stripePaymentIntentId("pi_test_other_user")
+                        .orderId("1")
+                        .userId("999")
+                        .amount(new BigDecimal("115.00"))
+                        .currency("USD")
+                        .paymentSucceeded(true)
+                        .build();
+
+        when(orderRepository.findById(1L))
+                .thenReturn(Optional.of(pendingOrder));
+
+        when(currentUserService.getCurrentUserId())
+                .thenReturn(101L);
+
+        when(paymentClient.verifyPayment(any()))
+                .thenReturn(verification);
+
+        lenient().when(orderRepository.save(any(Order.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+
+        assertThrows(
+                com.mankind.matrix_order_service.exception.PaymentServiceException.class,
+                () -> orderService.payOrder(1L, request)
+        );
+
+        assertEquals(Order.OrderStatus.PENDING, pendingOrder.getStatus());
+        assertEquals(Order.PaymentStatus.PENDING, pendingOrder.getPaymentStatus());
+
+        verify(orderRepository, never()).save(any(Order.class));
+    }
+
+    @Test
+    void payOrder_WhenPaymentCurrencyIsNotUSD_RejectsPayment() {
+        com.mankind.matrix_order_service.dto.PayOrderRequest request =
+                com.mankind.matrix_order_service.dto.PayOrderRequest.builder()
+                        .paymentIntentId("pi_test_currency")
+                        .build();
+
+        com.mankind.api.payment.dto.PaymentVerificationResponse verification =
+                com.mankind.api.payment.dto.PaymentVerificationResponse.builder()
+                        .stripePaymentIntentId("pi_test_currency")
+                        .orderId("1")
+                        .userId("101")
+                        .amount(new BigDecimal("115.00"))
+                        .currency("EUR")
+                        .paymentSucceeded(true)
+                        .build();
+
+        when(orderRepository.findById(1L))
+                .thenReturn(Optional.of(pendingOrder));
+
+        when(currentUserService.getCurrentUserId())
+                .thenReturn(101L);
+
+        when(paymentClient.verifyPayment(any()))
+                .thenReturn(verification);
+
+        lenient().when(orderRepository.save(any(Order.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+
+        assertThrows(
+                com.mankind.matrix_order_service.exception.PaymentServiceException.class,
+                () -> orderService.payOrder(1L, request)
+        );
+
+        assertEquals(Order.OrderStatus.PENDING, pendingOrder.getStatus());
+        assertEquals(Order.PaymentStatus.PENDING, pendingOrder.getPaymentStatus());
+
+        verify(orderRepository, never()).save(any(Order.class));
+    }
+
+    @Test
+    void payOrder_WhenPaymentAmountDoesNotMatchOrderTotal_RejectsPayment() {
+        com.mankind.matrix_order_service.dto.PayOrderRequest request =
+                com.mankind.matrix_order_service.dto.PayOrderRequest.builder()
+                        .paymentIntentId("pi_test_123")
+                        .build();
+
+        com.mankind.api.payment.dto.PaymentVerificationResponse verification =
+                com.mankind.api.payment.dto.PaymentVerificationResponse.builder()
+                        .stripePaymentIntentId("pi_test_123")
+                        .orderId("1")
+                        .userId("101")
+                        .amount(new BigDecimal("100.00"))
+                        .currency("USD")
+                        .paymentSucceeded(true)
+                        .build();
+
+        when(orderRepository.findById(1L))
+                .thenReturn(Optional.of(pendingOrder));
+
+        when(currentUserService.getCurrentUserId())
+                .thenReturn(101L);
+
+        when(paymentClient.verifyPayment(any()))
+                .thenReturn(verification);
+
+        lenient().when(orderRepository.save(any(Order.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+
+        assertThrows(
+                com.mankind.matrix_order_service.exception.PaymentServiceException.class,
+                () -> orderService.payOrder(1L, request)
+        );
+
+        assertEquals(Order.OrderStatus.PENDING, pendingOrder.getStatus());
+        assertEquals(Order.PaymentStatus.PENDING, pendingOrder.getPaymentStatus());
+
+        verify(orderRepository, never()).save(any(Order.class));
+    }
+
     @Test
     void findOrderById_WhenOrderExists_ReturnsOrder() {
         when(orderRepository.findById(1L))
@@ -229,4 +436,121 @@ class OrderServiceTest {
         verify(orderStatusHistoryRepository, never())
                 .save(any(OrderStatusHistory.class));
     }
+
+    @Test
+    void createOrder_WhenExistingOrderIsPaid_RejectsModification() {
+
+        pendingOrder.setStatus(Order.OrderStatus.CONFIRMED);
+        pendingOrder.setPaymentStatus(Order.PaymentStatus.PAID);
+
+        com.mankind.api.cart.dto.CartResponseDTO cart =
+                mock(com.mankind.api.cart.dto.CartResponseDTO.class);
+
+        com.mankind.matrix_order_service.dto.CreateOrderRequest request =
+                mock(com.mankind.matrix_order_service.dto.CreateOrderRequest.class);
+
+        when(currentUserService.getCurrentUserId()).thenReturn(101L);
+        when(cartClient.getCurrentUserCart()).thenReturn(cart);
+
+        when(cart.getId()).thenReturn(10L);
+        when(cart.getStatus()).thenReturn("ACTIVE");
+        when(cart.getItems()).thenReturn(Collections.emptyList());
+
+        when(request.getShippingAddressId()).thenReturn(20L);
+        when(request.getShippingValue()).thenReturn(new BigDecimal("5.00"));
+
+        com.mankind.api.user.dto.AddressDTO address =
+                mock(com.mankind.api.user.dto.AddressDTO.class);
+
+        when(userClient.getAddressById(20L)).thenReturn(address);
+        when(address.getUserId()).thenReturn(101L);
+
+        when(orderRepository.findByCartId(10L))
+                .thenReturn(Optional.of(pendingOrder));
+
+        CartValidationException exception = assertThrows(
+                CartValidationException.class,
+                () -> orderService.createOrder(request)
+        );
+
+        assertTrue(exception.getMessage().contains("cannot be modified"));
+
+        assertEquals(new BigDecimal("115.00"), pendingOrder.getTotal());
+        assertEquals(Order.PaymentStatus.PAID, pendingOrder.getPaymentStatus());
+
+        verify(orderRepository, never()).save(any(Order.class));
+        verifyNoInteractions(orderItemRepository);
+    }
+
+
+    @Test
+    void calculateOrderTotals_WhenCouponExceedsSubtotal_CapsDiscount()
+            throws Exception {
+
+        com.mankind.api.cart.dto.CartResponseDTO cart =
+                mock(com.mankind.api.cart.dto.CartResponseDTO.class);
+
+        com.mankind.api.cart.dto.CartItemResponseDTO item =
+                mock(com.mankind.api.cart.dto.CartItemResponseDTO.class);
+
+        when(cart.getItems()).thenReturn(java.util.List.of(item));
+        when(item.getSubtotal()).thenReturn(100.00);
+
+        com.mankind.api.coupon.dto.CouponDTO coupon =
+                com.mankind.api.coupon.dto.CouponDTO.builder()
+                        .type(com.mankind.api.coupon.dto.CouponDTO.CouponType.FIXED_AMOUNT)
+                        .value(new BigDecimal("150.00"))
+                        .build();
+
+        when(couponClient.validateCoupon("SAVE150")).thenReturn(coupon);
+
+        java.lang.reflect.Method method =
+                OrderService.class.getDeclaredMethod(
+                        "calculateOrderTotals",
+                        com.mankind.api.cart.dto.CartResponseDTO.class,
+                        String.class,
+                        BigDecimal.class
+                );
+
+        method.setAccessible(true);
+
+        Object calculation = method.invoke(
+                orderService,
+                cart,
+                "SAVE150",
+                BigDecimal.ZERO
+        );
+
+        java.lang.reflect.Method getDiscounts =
+                calculation.getClass().getDeclaredMethod("getDiscounts");
+
+        java.lang.reflect.Method getTax =
+                calculation.getClass().getDeclaredMethod("getTax");
+
+        java.lang.reflect.Method getTotal =
+                calculation.getClass().getDeclaredMethod("getTotal");
+
+        getDiscounts.setAccessible(true);
+        getTax.setAccessible(true);
+        getTotal.setAccessible(true);
+
+        assertEquals(
+                0,
+                ((BigDecimal) getDiscounts.invoke(calculation))
+                        .compareTo(new BigDecimal("100.00"))
+        );
+
+        assertEquals(
+                0,
+                ((BigDecimal) getTax.invoke(calculation))
+                        .compareTo(BigDecimal.ZERO)
+        );
+
+        assertEquals(
+                0,
+                ((BigDecimal) getTotal.invoke(calculation))
+                        .compareTo(BigDecimal.ZERO)
+        );
+    }
+
 }

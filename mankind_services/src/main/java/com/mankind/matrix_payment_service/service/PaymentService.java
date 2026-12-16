@@ -1,5 +1,7 @@
 package com.mankind.matrix_payment_service.service;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.mankind.matrix_payment_service.dto.CreatePaymentIntentRequest;
 import com.mankind.matrix_payment_service.dto.PaymentIntentResponse;
 import com.mankind.matrix_payment_service.dto.PaymentVerificationRequest;
@@ -18,6 +20,8 @@ import org.springframework.transaction.annotation.Transactional;
 @RequiredArgsConstructor
 @Slf4j
 public class PaymentService {
+
+    private static final ObjectMapper METADATA_MAPPER = new ObjectMapper();
 
     private final PaymentRepository paymentRepository;
     private final StripePaymentService stripePaymentService;
@@ -54,6 +58,34 @@ public class PaymentService {
                 .build();
     }
 
+
+    private void validatePaymentOrderIdentity(Payment payment, String requestedOrderId) {
+        if (requestedOrderId == null || requestedOrderId.isBlank()) {
+            throw new IllegalArgumentException("Order ID is required for payment verification");
+        }
+
+        String metadata = payment.getMetadata();
+
+        if (metadata == null || metadata.isBlank()) {
+            throw new IllegalArgumentException("Payment order metadata is missing");
+        }
+
+        try {
+            JsonNode metadataNode = METADATA_MAPPER.readTree(metadata);
+            JsonNode orderIdNode = metadataNode.path("order_id");
+
+            if (!orderIdNode.isTextual()
+                    || !requestedOrderId.equals(orderIdNode.asText())) {
+                throw new IllegalArgumentException(
+                        "Payment intent does not belong to the requested order");
+            }
+
+        } catch (com.fasterxml.jackson.core.JsonProcessingException exception) {
+            throw new IllegalArgumentException(
+                    "Invalid payment order metadata", exception);
+        }
+    }
+
     public PaymentVerificationResponse verifyPayment(PaymentVerificationRequest request) {
         log.info("Verifying payment for order: {}, payment intent: {}", 
                 request.getOrderId(), request.getPaymentIntentId());
@@ -61,6 +93,10 @@ public class PaymentService {
         // Find payment by payment intent ID
         Payment payment = paymentRepository.findByStripePaymentIntentId(request.getPaymentIntentId())
                 .orElseThrow(() -> new RuntimeException("Payment not found: " + request.getPaymentIntentId()));
+
+        if (payment.getProvider() == PaymentProvider.STRIPE) {
+            validatePaymentOrderIdentity(payment, request.getOrderId());
+        }
 
         // Verify payment based on provider
         PaymentVerificationResponse response = switch (payment.getProvider()) {

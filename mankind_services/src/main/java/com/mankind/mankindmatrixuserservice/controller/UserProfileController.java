@@ -127,7 +127,18 @@ public class UserProfileController {
     @GetMapping
     public ResponseEntity<UserDTO> getCurrentUserProfile() {
         return userContextService.getCurrentUserId()
-                .map(userId -> ResponseEntity.ok(userService.getUserById(userId)))
+                .map(userId -> {
+                    UserDTO user = userService.getUserById(userId);
+
+                    user.setCorporateEligible(
+                            user.isActive()
+                            && user.getRole() == com.mankind.api.user.enums.Role.CORPORATE
+                            && userContextService.canAccessCorporateAccount(
+                                    user.getCorporateAccountId())
+                    );
+
+                    return ResponseEntity.ok(user);
+                })
                 .orElseThrow(() -> new UserNotFoundException("Current user not found"));
     }
 

@@ -36,10 +36,29 @@ public class StripePaymentService {
             log.info("Creating Stripe payment intent for user: {}, amount: {} {}", 
                     request.getUserId(), request.getAmount(), request.getCurrency());
 
-            // Convert amount to cents (Stripe expects amounts in smallest currency unit)
-            long amountInCents = request.getAmount()
-                    .multiply(BigDecimal.valueOf(100))
-                    .longValue();
+            // Validate USD payment amounts before contacting Stripe.
+            if (request.getCurrency() == null
+                    || !request.getCurrency().equalsIgnoreCase("USD")) {
+                throw new StripePaymentException(
+                        "Invalid payment currency: only USD is supported");
+            }
+
+            if (request.getAmount() == null
+                    || request.getAmount().signum() <= 0) {
+                throw new StripePaymentException(
+                        "Invalid payment amount: amount must be greater than zero");
+            }
+
+            long amountInCents;
+            try {
+                amountInCents = request.getAmount()
+                        .movePointRight(2)
+                        .longValueExact();
+            } catch (ArithmeticException e) {
+                throw new StripePaymentException(
+                        "Invalid payment amount: amount must have no fractional cents "
+                                + "and must be within the supported range");
+            }
 
             // Build Stripe payment intent parameters
             PaymentIntentCreateParams.Builder paramsBuilder = PaymentIntentCreateParams.builder()
@@ -148,6 +167,41 @@ public class StripePaymentService {
             Payment payment = paymentRepository.findByStripePaymentIntentId(paymentIntentId)
                     .orElseThrow(() -> new StripePaymentException("Payment not found: " + paymentIntentId));
             
+            // Verify Stripe's actual charged amount against the stored payment.
+            if (payment.getAmount() == null
+                    || paymentIntent.getAmount() == null) {
+                throw new StripePaymentException(
+                        "Payment amount is missing for payment intent: " + paymentIntentId);
+            }
+
+            long expectedAmountInCents;
+            try {
+                expectedAmountInCents = payment.getAmount()
+                        .movePointRight(2)
+                        .longValueExact();
+            } catch (ArithmeticException e) {
+                throw new StripePaymentException(
+                        "Invalid stored payment amount for payment intent: " + paymentIntentId);
+            }
+
+            if (paymentIntent.getAmount().longValue() != expectedAmountInCents) {
+                throw new StripePaymentException(
+                        "Stripe payment amount does not match stored payment amount for intent: "
+                                + paymentIntentId);
+            }
+
+            // Verify Stripe's actual currency against the stored payment currency.
+            if (payment.getCurrency() == null
+                    || payment.getCurrency().isBlank()
+                    || paymentIntent.getCurrency() == null
+                    || paymentIntent.getCurrency().isBlank()
+                    || !payment.getCurrency().equalsIgnoreCase(
+                            paymentIntent.getCurrency())) {
+                throw new StripePaymentException(
+                        "Stripe payment currency does not match stored payment currency for intent: "
+                                + paymentIntentId);
+            }
+
             payment.setStatus(status);
             Payment updatedPayment = paymentRepository.save(payment);
             

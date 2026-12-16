@@ -84,4 +84,32 @@ public class UserContextService {
         // User can only access their own data
         return currentUser.get().getId().equals(userId);
     }
+
+    /**
+     * Check whether the authenticated user can access a corporate account.
+     * Administrators can access any account; corporate users only their own.
+     */
+    public boolean canAccessCorporateAccount(Long corporateAccountId) {
+        if (corporateAccountId == null) {
+            return false;
+        }
+
+        return getCurrentUser()
+                .map(user -> {
+                    if (!user.isActive()) {
+                        return false;
+                    }
+
+                    if (user.getRole() == Role.ADMIN) {
+                        return true;
+                    }
+
+                    return user.getRole() == Role.CORPORATE
+                            && user.getCorporateAccount() != null
+                            && user.getCorporateAccount().isActive()
+                            && corporateAccountId.equals(
+                                    user.getCorporateAccount().getId());
+                })
+                .orElse(false);
+    }
 } 
